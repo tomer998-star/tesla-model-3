@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Tesla Model 3</title>
+<meta name="description" content="סיור תלת־ממדי בעברית, מתא סוללה אחד ועד הרכב השלם. Tesla Model 3 הנעה אחורית, דגם 2023.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="Tesla Model 3">
+<meta property="og:description" content="סיור תלת־ממדי בעברית, מתא סוללה אחד ועד הרכב השלם. Tesla Model 3 הנעה אחורית, דגם 2023.">
+<meta property="og:url" content="https://tomer998-star.github.io/tesla-model-3/">
+<meta property="og:image" content="https://tomer998-star.github.io/tesla-model-3/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23101214'/><path d='M5 19.500c.6-2.400 2.200-3 4.600-3.400 2.600-2.600 5-3.900 8.200-3.900 3.400 0 5.600 1.300 8 3.500 1.300.5 1.600 1.700 1.600 3.800' fill='none' stroke='%23fff' stroke-width='2'/><circle cx='10.200' cy='20' r='2.500' fill='%231668dc'/><circle cx='22.200' cy='20' r='2.500' fill='%231668dc'/></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9dcde">
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* the font may come late or never: nothing waits for it */{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wdth,wght@62.5..100,100..900&display=swap';document.head.append(l);}</script>
+<link rel="stylesheet" href="style.css?v=92dcfd19">
+</head>
+<body data-bytes="6637447">
+<canvas id="view" tabindex="0" role="img" aria-label="מודל תלת־ממדי של Tesla Model 3. החצים מסובבים, פלוס ומינוס מקרבים ומרחיקים."></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="marks" hidden></div>
+
+<header id="about">
+  <h1>Model 3</h1>
+  <p class="sub">טסלה, הנעה אחורית, דגם 2023</p>
+  <h2 id="vTitle"></h2>
+  <p id="vText"></p>
+  <dl id="stats"></dl>
+  <p class="note">מודל עצמאי, לא אתר רשמי של טסלה. <span>הצורות נמדדו מתמונות, והחלקים הפנימיים מפושטים.</span></p>
+</header>
+
+<div id="tools">
+  <button id="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg><span>צליל כבוי</span></button>
+  <button id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/><circle cx="12" cy="12" r="2.200"/></svg><span>חזרה למרכז</span></button>
+</div>
+
+<aside id="card" aria-live="polite" hidden>
+  <div class="top"><span id="cardTag"></span><button id="x" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h3 id="cardTitle"></h3>
+  <p id="cardEn" lang="en"></p>
+  <p id="cardText"></p>
+  <dl id="cardFacts"></dl>
+  <div class="act"><button id="zoom" type="button">להתקרב</button><button id="solo" type="button" aria-pressed="false">להציג לבד</button></div>
+</aside>
+
+<div id="dock">
+  <div id="ctl"></div>
+  <nav id="tabs" aria-label="תצוגות"></nav>
+</div>
+
+<div id="caption" aria-live="polite" hidden><p id="cBig" class="big"></p><p id="cSmall"></p></div>
+<button id="skip" type="button" hidden>דילוג על הסיור</button>
+<div id="bar" aria-hidden="true"></div>
+<div id="tip" hidden></div>
+
+<div id="load" role="status">
+  <b class="big">Model 3</b>
+  <p id="loadText">מוריד את המודל</p>
+  <div class="track"><div id="loadBar"></div></div>
+</div>
+
+<script src="gl.js?v=e057c50b"></script>
+<script src="kin.js?v=201c4824"></script>
+<script src="text.js?v=4aa7f000"></script>
+<script src="cards.js?v=c4053f7f"></script>
+<script src="prints.js?v=09645e29"></script>
+<script src="sound.js?v=de6844b4"></script>
+<script src="app.js?v=5ef213e5"></script>
+</body>
+</html>
