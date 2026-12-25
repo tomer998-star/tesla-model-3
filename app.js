@@ -294,13 +294,14 @@ let rz = 0; addEventListener('resize', () => { resize(); fades(); rest(); clearT
 // Quality follows speed. About one second of drawing decides, by its middle frame, so every slow frame counts and a single hitch does not. A very slow phone skips
 // straight to a level it can carry. If a drop brings no speed (battery saver, a 30 frames cap, a busy processor) the old level comes back. Nothing is measured right
 // after a load, a view switch, a resize or a return to the tab.
-let speed = .017, drew = false, fr = [], sum = 0, skip = 2, quiet = 0, mild = 0, tried = null, stuck = 0;
+let speed = .017, drew = false, fr = [], sum = 0, skip = 2, quiet = 0, mild = 0, tried = null, stuck = 0, freed = false;
 const rest = keep => { fr = []; sum = 0; mild = 0; skip = 2; quiet = performance.now() + 400; if (keep !== true) tried = null; };
 function level(n) { lv = n; q = LEVELS[n]; save(); resize(); rest(true); }
 function pace(raw, now) {
   if (skip > 0 || now < quiet) { skip--; return; } fr.push(raw); sum += min(raw, 1); if (sum < 1 || fr.length < 3) return;
   const mid = fr.sort((a, b) => a - b)[fr.length >> 1], few = fr.slice(0, Math.ceil(fr.length * .9)), avg = few.reduce((a, b) => a + b) / few.length; fr = []; sum = 0; /* the average sees gains that the middle value, in steps of 16.7 ms, does not */
-  speed = mid; if (tried) { const [from, was] = tried; tried = null; if (mid > .027 && avg > was * .9) { stuck = mid; level(from); return; } }
+  speed = mid; if (mid < stuck * .5) stuck = 0; if (tried) { const [from, was] = tried; tried = null; if (mid > .027 && avg > was * .9) { stuck = mid; speed = min(mid, .05); level(from); return; } /* sixteen times faster in one step: the window was covered, the device is not slow */ if (!freed && was > .25 && mid < .02) { freed = true; level(from); return; } }
+  if (stuck && mid <= stuck * 1.4) speed = min(mid, .05); // a smaller picture was no faster, so the time does not go into drawing: the picture at rest keeps its full size
   /* a device that draws the everyday size without effort gets every point of its screen; if that turns out too much, it goes back for good */ if (climb === 2) { climb = 0; if (avg > .0185) { level(1); return; } } else if (climb && lv === 1 && avg < .0178) { climb = 2; level(0); if (!rd.A.ok || !rd.A.ld.ok) { climb = 0; level(1); } return; } if (lv > 1) climb = 0;
   if (mid <= max(lv < 4 ? .027 : .042, stuck * 1.4)) { mild = 0; return; } /* once small, sharpness beats the last few frames */ if (lv === LEVELS.length - 1 || (mid < .04 && ++mild < 2)) return;
   const want = q * sqrt(.03 / mid) + .03; let n = lv + 1; while (n < LEVELS.length - 1 && LEVELS[n] > want) n++; tried = [lv, avg]; level(n);
