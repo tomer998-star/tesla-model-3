@@ -1,6 +1,6 @@
 // Model 3 viewer, part 2: how the car moves. Everything comes from the tables of joints, rods and springs in the mesh file. Millimetres and radians.
 'use strict';
-const { T, R, S: SC, mul: MM, ap: AP } = M34, Y = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1], RATIO = 9.036, TYRE = 2.101 / TAU * 1000; // rolling radius in mm from the published tyre size
+const { T, R, S: SC, mul: MM, ap: AP } = M34, Y = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1], RATIO = 9.036, TYRE = 2.04 / TAU * 1000; // rolling radius in mm: a loaded 235/45 R18 covers about 2.04 m per turn (790 turns per mile)
 const CORNER = ['fl', 'fr', 'rl', 'rr'], FAX = [0, 0, 327], RAX = [-2875, 0, 327];
 const rpmOf = v => v / 3.6 / (TYRE / 1000) * RATIO / TAU * 60; // motor speed at v km/h
 class Machine {
@@ -19,7 +19,7 @@ class Machine {
       if (q.type === 'hinge') { if (f) M = R(q.ax, q.sign * q.max * f, q.o); }
       else if (q.type === 'slide') { if (f) M = T(q.ax[0] * q.max * q.sign * f, q.ax[1] * q.max * q.sign * f, q.ax[2] * q.max * q.sign * f); }
       else if (q.type === 'spin') M = R(q.ax, (q.of === 'steer' ? k.steer : q.of === 'time' ? k.time : k.roll) * (q.ratio ?? 1) * q.sign, q.o);
-      else if (q.type === 'susp' || q.type === 'steer') { const i = CORNER.indexOf(n.slice(-2)); M = T(0, 0, k.z[i] || 0); if (q.type === 'steer') { const a = this.wheelAngle(i); if (a) M = MM(M, R(q.ax, a, q.o)); } }
+      else if (q.type === 'susp' || q.type === 'steer') { const i = CORNER.indexOf(n.slice(-2)); M = T(0, 0, (k.z[i] || 0) * (q.type === 'susp' ? q.ratio ?? 1 : 1)); if (q.type === 'steer') { const a = this.wheelAngle(i); if (a) M = MM(M, R(q.ax, a, q.o)); } }
       else if (q.type === 'rig') M = T(0, 0, k.rig ? k.rig[CORNER.indexOf(n.slice(-2))] : 0);
       else if (q.type === 'grow') M = SC3(max(.02, k.grow), q.o);
       J[n] = q.parent ? MM(J[q.parent] || M34.I, M) : M; }
