@@ -65,9 +65,11 @@ gl_Position=uVP*vec4(vW,1.);}`;
 const FS = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 in vec3 vW,vL,vN;in vec3 vA;flat in vec4 mA,mB,vS,vT,vX;flat in ivec3 vI;layout(location=0)out vec4 o;
-uniform sampler2D uAtlas,uDash,uPrT;uniform int uPass;uniform vec4 uScan;uniform float uEm[12],uDim,uTime;uniform vec2 uInd;uniform vec4 uCell,uFlow,uRot;uniform vec3 uAcc,uFA,uRA;uniform vec2 uF;uniform float uGl;${LIGHTS}
+uniform sampler2D uAtlas,uDash,uPrT;uniform int uPass;uniform vec4 uScan;uniform float uEm[12],uDim,uTime;uniform vec2 uInd;uniform vec4 uCell,uFlow,uRot;uniform vec3 uAcc,uFA,uRA;uniform vec2 uF;uniform float uGl,uUnd;${LIGHTS}
 // light of the two reading lamps at the roof, only inside the cabin
 vec3 cab(vec3 p,vec3 n){if(uEm[9]<.01||p.x>-.35||p.x<-2.95||p.z<.2||p.z>1.44)return vec3(0.);vec3 a=vec3(-1.21,0.,1.27)-p,b=vec3(-2.10,0.,1.345)-p;float d=dot(a,a),e=dot(b,b);return vec3(1.,.90,.76)*uEm[9]*.16*smoothstep(.84,.74,abs(p.y))*(max(0.,(dot(n,a)*inversesqrt(d)+.2)/1.2)/(d+.60)+max(0.,(dot(n,b)*inversesqrt(e)+.2)/1.2)/(e+.60));}
+// in glass the lamp panels show as a soft gradient, not as a sheet with sharp edges
+vec3 envG(vec3 p,vec3 r,float a){return back(p,r,a)+(vec3(0.)${SIX('ray', 'p,r,.3')})*.5;}
 vec4 sq(vec4 c){return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),c.a);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -109,7 +111,7 @@ void shade(){
  if(kd==20){vec3 q=vL-uRot.xyz;float c=cos(3.*(atan(q.z,q.x)+uFlow.z)),a=smoothstep(.12,1.,abs(c))*(.25+.55*pow(1.-NV,1.5))*vS.x*uRot.w;vec3 h=c>0.?vec3(.10,.45,1.):vec3(1.,.22,.12);o=vec4(h*a,a);return;}
  if(kd==21){float a=pow(1.-vA.z,1.5)*(.10+.42*pow(1.-NV,2.))*vS.x*(1.+vS.z);a=clamp(a+smoothstep(.02,.0,abs(fract(vA.z*5.+.002)-.004))*.18*(1.-vA.z)*vS.x,0.,.8);o=vec4(vT.rgb*a,a);return;}
  if(kd==6){float fl=al;al=1.;/* body colour: flakes in the metallic colours, a cool and a warm turn in the pearl white */if(!bk){float w=clamp(1.5-px*900.,0.,1.)*fl;vec3 q=floor(L*1.6);vec3 j=vec3(h31(q),h31(q+7.),h31(q+13.))-.5;N=normalize(N+j*.32*w);A*=1.+fl*(1.6*pow(NV,3.)-.55);A*=mix(vec3(1.),mix(vec3(1.006,1.,.988),vec3(.982,.995,1.012),smoothstep(.25,.95,NV)),step(fl,.02));NV=clamp(abs(dot(N,V)),.02,1.);}}
- if(kd==14||uPass==1){float F=(.04+.96*pow(1.-NV,5.))*cc;vec3 sp=min(env(vW,r,ro*ro)*F*mix(.35,1.,ao),vec3(.7))*uGl;vec3 df=A*irr(vW,N)*.3;float a=al*vS.x*(1.-vS.y);o=vec4(sp*vS.x*(1.-vS.y)+df*a+A*a*em,a+F*.5*(1.-a)*vS.x*(1.-vS.y));if(vS.z>0.)o+=vec4(uAcc*(pow(1.-NV,2.)*.8+.1)*vS.z,0.);o=sq(o);return;}
+ if(kd==14||uPass==1){float F=(.04+.96*pow(1.-NV,5.))*cc;vec3 sp=min(envG(vW,r,ro*ro)*F*mix(.35,1.,ao),vec3(.7))*uGl;vec3 df=A*irr(vW,N)*.3;float a=al*vS.x*(1.-vS.y);o=vec4(sp*vS.x*(1.-vS.y)+df*a+A*a*em,a+F*.5*(1.-a)*vS.x*(1.-vS.y));if(vS.z>0.)o+=vec4(uAcc*(pow(1.-NV,2.)*.8+.1)*vS.z,0.);o=sq(o);return;}
  float a2=ro*ro,oc=pow(ao,1.25);vec3 al3=A*(1.-me);vec3 F0=mix(vec3(.04),A,me);
  vec3 E=irr(vW,N)+cab(vW,N);vec3 ob=mix(vec3(oc),vec3(1.),al3*.22);vec3 col=al3*(E*ob+uF.x*NV*mix(oc,1.,.4));
  float so=clamp(pow(NV+ao,exp2(-16.*a2-1.))-1.+ao,0.,1.);vec2 ab=brdf(NV,ro);vec3 S;
@@ -117,8 +119,10 @@ void shade(){
  else if(kd==5){vec3 q=vL-(vL.x>-1.4?uFA:uRA);vec3 t=normalize(vec3(q.x,0.,q.z)+1e-6);S=.34*env(vW,r,a2)+.33*env(vW,reflect(-V,normalize(N+t*.22)),a2)+.33*env(vW,reflect(-V,normalize(N-t*.22)),a2);float w5=clamp(1.5-px*1400.,0.,1.);S*=1.+.14*w5*(sin(length(q.xz)*9000.*.35)-1.);}
  else S=env(vW,r,a2);
  float fl=uF.y*smoothstep(-.35,.95,2.*NV*NV-1.);S+=fl*(1.-me*.8);
- col+=S*(F0*ab.x+ab.y)*so;
- if(cc>0.){if(me>.3)col*=mix(1.12,.72,pow(1.-NV,1.6));float Fc=(.04+.96*pow(1.-NV,5.))*cc;col=col*(1.-Fc)+(env(vW,r,.0025+va*.45)+fl*.8)*Fc*mix(.25,1.,so);}
+ bool pt=kd==6&&!bk;col+=S*(pt?A*me*1.5*(ab.x+ab.y):F0*ab.x+ab.y)*so;/* under the clear coat only the flakes shine, in the colour of the paint */
+ if(cc>0.){if(me>.3)col*=mix(1.12,.72,pow(1.-NV,1.6));float Fc=(.04+.96*pow(1.-NV,5.))*cc;col=col*(1.-Fc)+(env(vW,r,.0025+va*.45)+fl*(pt?.15:.8))*Fc*mix(.25,1.,so);}
+ if(pt){float m=max(col.r,max(col.g,col.b));if(m>1.1)col*=(1.1+1.0*(1.-exp(1.1-m)))/m;} // bright paint keeps its shape where the ceiling panel shines on it
+ if(uPass==4&&uUnd>0.&&vW.z<.75&&(dot(N.xy,vec2(vW.x+1.5,vW.y))<0.||abs(vW.y)<.80&&vW.x<.79-.35*vW.y*vW.y&&vW.x>-3.79+.35*vW.y*vW.y))col=mix(col,vec3(.012),uUnd); // the closed car: no light falls on what hangs under it
  col+=em;
  if(sc){float g=exp(-abs(sd)*170.);col+=uAcc*g*1.4;}
  if(uDim>0.)col*=mix(1.,.22,uDim*(1.-vS.z));if(vS.z>0.)col+=uAcc*(pow(1.-NV,2.2)*.75+.045)*vS.z;
@@ -186,7 +190,7 @@ class Renderer {
   rest(w, h) { if (this.B && this.B.w === w && this.B.h === h) return true; this.B = this.drop(this.B); const gl = this.gl; while (gl.getError() && !gl.isContextLost()); const hdr = this.hdr; this.B = this.targets(w, h, 0); if (gl.getError() || !this.B.ok || !this.B.ld.ok || this.hdr !== hdr) { this.B = this.drop(this.B); this.hdr = hdr; return false; } return true; }
   bind(P, t, u, n) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.U[u], n); }
   common(P, S) { const gl = this.gl; gl.uniform4fv(P.U.uL, S.lights); gl.uniform3fv(P.U.uEye, S.eye); gl.uniform4fv(P.U.uK, S.uk); if (P.U.uF) gl.uniform2fv(P.U.uF, S.uf); if (P.U.uEm) gl.uniform1fv(P.U.uEm, S.em); if (P.U.uInd) gl.uniform2fv(P.U.uInd, S.ind); if (P.U.uFade) gl.uniform2fv(P.U.uFade, S.fade); if (P.U.uCell) gl.uniform4fv(P.U.uCell, S.cell); if (P.U.uFlow) gl.uniform4fv(P.U.uFlow, S.flow); if (P.U.uRot) gl.uniform4fv(P.U.uRot, S.rot); if (P.U.uAcc) gl.uniform3fv(P.U.uAcc, S.acc); if (P.U.uTime) gl.uniform1f(P.U.uTime, S.time); }
-  model(S, vp, pass) { const gl = this.gl, P = this.pm, m = this.D.m; gl.useProgram(P.p); this.common(P, S); gl.uniformMatrix4fv(P.U.uVP, false, vp); gl.uniform1i(P.U.uPass, pass); gl.uniform4fv(P.U.uScan, S.scan); gl.uniform4fv(P.U.uGnd, S.gnd); gl.uniform1f(P.U.uDim, S.dim); gl.uniform1f(P.U.uGl, S.glass); gl.uniform3fv(P.U.uFA, S.fa); gl.uniform3fv(P.U.uRA, S.ra); this.bind(P, this.tPart, 'uPart', 0); this.bind(P, this.tMat, 'uMat', 1); this.bind(P, this.tAt, 'uAtlas', 2); this.bind(P, this.tDash, 'uDash', 3); this.bind(P, this.tPr, 'uPrT', 4); gl.bindVertexArray(this.vao); const run = L => { for (let i = 0; i < L.length; i += 2) gl.drawElements(gl.TRIANGLES, L[i + 1], gl.UNSIGNED_INT, L[i] * 4); }; if (pass !== 1) run(pass === 2 ? S.ghostR : pass === 5 ? S.ledR : S.solidR); if (pass === 1 || pass === 3 && !S.through) run(S.glassR); }
+  model(S, vp, pass) { const gl = this.gl, P = this.pm, m = this.D.m; gl.useProgram(P.p); this.common(P, S); gl.uniformMatrix4fv(P.U.uVP, false, vp); gl.uniform1i(P.U.uPass, pass); gl.uniform4fv(P.U.uScan, S.scan); gl.uniform4fv(P.U.uGnd, S.gnd); gl.uniform1f(P.U.uDim, S.dim); gl.uniform1f(P.U.uGl, S.glass); gl.uniform1f(P.U.uUnd, S.und || 0); gl.uniform3fv(P.U.uFA, S.fa); gl.uniform3fv(P.U.uRA, S.ra); this.bind(P, this.tPart, 'uPart', 0); this.bind(P, this.tMat, 'uMat', 1); this.bind(P, this.tAt, 'uAtlas', 2); this.bind(P, this.tDash, 'uDash', 3); this.bind(P, this.tPr, 'uPrT', 4); gl.bindVertexArray(this.vao); const run = L => { for (let i = 0; i < L.length; i += 2) gl.drawElements(gl.TRIANGLES, L[i + 1], gl.UNSIGNED_INT, L[i] * 4); }; if (pass !== 1) run(pass === 2 ? S.ghostR : pass === 5 ? S.ledR : S.solidR); if (pass === 1 || pass === 3 && !S.through) run(S.glassR); }
   upload() { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tPart); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PROW * PTX, this.ph, gl.RGBA, gl.FLOAT, this.pd32); }
   frame(S, T = this.A, n = -1) { const gl = this.gl; if (gl.isContextLost()) return; if (n < 1) this.upload(); const W = T.w, H = T.h; gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
     const rf = this.refl * S.refl; if (rf > .01) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.rf.f); gl.viewport(0, 0, T.rf.w, T.rf.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const mir = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]); const e = S.eye; this.model({ ...S, eye: [e[0], e[1], -e[2]] }, m4mul(S.vp, mir), 4); gl.bindTexture(gl.TEXTURE_2D, T.rf.t); gl.generateMipmap(gl.TEXTURE_2D); }
