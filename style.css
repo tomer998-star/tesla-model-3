@@ -183,3 +183,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
   #about h2 { font-size: 19px; margin-top: 8px; } #stats { margin-top: 8px; gap: 4px; } #stats dt { white-space: normal; } #stats dd { font-size: 16px; }
   #ctl .chips:not(.gears) button { padding: 0 8px; } .plot .key { font-size: 12px; } #tabs button { font-size: 13px; font-stretch: 80%; }
 }
+@media (min-width: 720px) and (max-width: 899px) and (min-height: 561px) { /* tablet held upright: colours, openings and slow turn share one row */
+  [data-view="whole"] #ctl { flex-flow: row nowrap; justify-content: space-between; align-items: center; }
+}
+@media (min-width: 560px) and (max-width: 719px) and (min-height: 561px) { [data-view="whole"] #ctl { flex-flow: row wrap; justify-content: space-between; align-items: center; } [data-view="whole"] #ctl > .multi { order: 2; flex: 1 1 100%; justify-content: space-between; } }

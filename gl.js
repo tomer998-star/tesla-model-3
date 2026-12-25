@@ -123,6 +123,7 @@ void shade(){
  if(cc>0.){if(me>.3)col*=mix(1.12,.72,pow(1.-NV,1.6));float Fc=(.04+.96*pow(1.-NV,5.))*cc;col=col*(1.-Fc)+(env(vW,r,.0025+va*.45)+fl*(pt?.15:.8))*Fc*mix(.25,1.,so);}
  if(pt){float m=max(col.r,max(col.g,col.b));if(m>1.1)col*=(1.1+1.0*(1.-exp(1.1-m)))/m;} // bright paint keeps its shape where the ceiling panel shines on it
  if(uPass==4&&uUnd>0.&&vW.z<.75&&(dot(N.xy,vec2(vW.x+1.5,vW.y))<0.||abs(vW.y)<.80&&vW.x<.79-.35*vW.y*vW.y&&vW.x>-3.79+.35*vW.y*vW.y))col=mix(col,vec3(.012),uUnd); // the closed car: no light falls on what hangs under it
+ if(uPass==0&&uUnd>0.&&abs(uEye.y)>.9){float sd2=sign(uEye.y);if(sd2*vW.y<.66){vec3 q=uEye+(vW-uEye)*((uEye.y-sd2*.66)/(uEye.y-vW.y));col*=1.-.93*uUnd*(1.-smoothstep(.34,.41,min(length(q.xz-vec2(0.,.327)),length(q.xz-vec2(-2.875,.327)))));}} // what is seen through the spokes behind the wheel lies in the dark
  col+=em;
  if(sc){float g=exp(-abs(sd)*170.);col+=uAcc*g*1.4;}
  if(uDim>0.)col*=mix(1.,.22,uDim*(1.-vS.z));if(vS.z>0.)col+=uAcc*(pow(1.-NV,2.2)*.75+.045)*vS.z;
